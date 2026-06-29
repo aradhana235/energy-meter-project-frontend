@@ -12,7 +12,7 @@ export default function FeederCard({ feeder, sldMode }) {
     feeder.status === "alarm"
       ? "#ef4444"
       : feeder.status === "off"
-      ? "#6b7280"
+      ? "#dde4f1"
       : "#22d3ee";
 
   const connColor =

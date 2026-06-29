@@ -139,15 +139,30 @@
 
 //     </div>
 //   );
-// }
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Navbar from "./components/layout/Navbar";
 import Sidebar from "./components/layout/Sidebar";
+
 import Dashboard from "./pages/Dashboard";
+import MetersPage from "./pages/MetersPage";
+import MeterDashboard from "./pages/MeterDashboard";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("overview");
+  const [meters, setMeters] = useState([]);
+  const [selectedMeter, setSelectedMeter] = useState(null);
+useEffect(() => {
+  fetch("http://localhost:8080/api/devices")
+    .then((res) => res.json())
+    .then((data) => {
+      setMeters(data);
 
+      if (data.length > 0) {
+        setSelectedMeter(data[0]);
+      }
+    })
+    .catch(console.error);
+}, []);
   // In a real app, render different page components based on activeTab.
   // Here Dashboard renders all sections; SLD/Alarms/Trends are sub-sections.
   return (
@@ -155,9 +170,14 @@ export default function App() {
       <Navbar />
 
       <div style={{ display: "flex" }}>
-        <Sidebar activeTab={activeTab} onTabChange={setActiveTab} />
+        <Sidebar
+  activeTab={activeTab}
+  onTabChange={setActiveTab}
+  meters={meters}
+  onMeterSelect={setSelectedMeter}
+/>
 
-        <main
+        {/* <main
           style={{
             flex: 1,
             padding: "20px 24px 40px",
@@ -165,8 +185,33 @@ export default function App() {
             minWidth: 0,
           }}
         >
-          <Dashboard activeTab={activeTab} />
-        </main>
+         {activeTab === "overview" && selectedMeter && (
+  <MeterDashboard meter={selectedMeter} />
+)}
+
+{activeTab === "trends" && (
+  <MetersPage />
+)}
+        </main> */}
+        <main
+  style={{
+    flex: 1,
+    padding: "20px 24px 40px",
+    overflowY: "auto",
+    minWidth: 0,
+  }}
+>
+  {activeTab === "overview" && (
+    <Dashboard />
+  )}
+
+  {activeTab === "trends" && (
+    <MetersPage />
+  )}
+    {activeTab === "meter" && selectedMeter && (
+    <MeterDashboard meter={selectedMeter} />
+  )}
+</main>
       </div>
     </div>
   );
